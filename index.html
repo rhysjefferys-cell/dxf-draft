@@ -107,7 +107,7 @@ body.mobile #hud{font-size:14px;padding:4px 8px}
  <nav id="tools"></nav>
  <div id="stage"><canvas id="cv"></canvas><div id="hud"></div><div id="toast"></div></div>
  <aside>
-  <div class="sheethd"><b>Layers &amp; properties</b><button class="b" data-act="sheet">Close</button></div>
+  <div class="sheethd"><b>Layers &amp; properties</b><button class="b" id="sheetx">Close</button></div>
   <div class="stat" id="stat"></div>
   <details open><summary>Tool</summary><div class="sec" id="topts"></div></details>
   <details open><summary>Properties</summary><div class="sec" id="props"></div></details>
@@ -556,6 +556,8 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();const[sx,sy]=evPt(e),w=toW(sx,sy),f=Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0015));V.s=Math.min(1e5,Math.max(1e-4,V.s*f));V.ox=w.x-sx/V.s;V.oy=w.y+sy/V.s;draw()},{passive:false});
 /* ---------- keyboard ---------- */
 function toggle(k){O[k]=!O[k];syncO();saveO();draw();if(k==='mobile'){document.body.classList.remove('sheet');upd();requestAnimationFrame(()=>requestAnimationFrame(fit));toast(O.mobile?'Mobile layout on · pinch to zoom, two fingers to pan':'Mobile layout off')}}
+$('#sheetx').addEventListener('click',()=>document.body.classList.remove('sheet'));
+$('#stage').addEventListener('pointerdown',e=>{if(document.body.classList.contains('sheet')){document.body.classList.remove('sheet');e.stopPropagation()}},true);
 $('.mact').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;
  if(k==='done'){const v=cmd.value.trim();cmd.value='';if(v)runCmd(v);else if(tool.enter)tool.enter()}else if(k==='close'){tool.letter&&tool.letter('c')}else{cmd.value='';tool.esc&&tool.esc()}cmd.blur();upd();draw()});
 window.addEventListener('keydown',e=>{if(openMenu&&e.key==='Escape'){closeMenu();return}if(MD.style.display==='grid'){if(e.key==='Escape')closeModal();return}const t=e.target;if(t!==document.body&&t.matches&&t.matches('input,select,textarea'))return;
