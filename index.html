@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24272c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DXF Draft">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>DXF Draft</title>
 <meta name="claude:search" content="A browser CAD drafting tool for drawing precise 2D parts and exporting them as DXF for CNC nesting or as a scaled PDF drawing. Draw lines, polylines, rectangles, circles, arcs and Bezier pen paths with snapping, grid, ortho, typed coordinates, dimensions and layers.">
 <style>
@@ -73,19 +81,21 @@ footer{display:flex;align-items:center;gap:10px;padding:0 10px;background:var(--
 #aci{position:fixed;display:none;background:var(--pan);border:1px solid var(--line);padding:6px;border-radius:6px;grid-template-columns:repeat(7,22px);gap:4px;z-index:9}
 @media(max-width:900px){main{grid-template-columns:52px 1fr}aside{display:none}#prompt{display:none}}
 .mact,.sheethd,[data-tool="@sheet"]{display:none}
-body.mobile{grid-template-rows:48px 1fr auto;font-size:14px}
+body.mobile{grid-template-rows:calc(48px + env(safe-area-inset-top)) 1fr auto;font-size:14px;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body.mobile input{-webkit-user-select:text;user-select:text}
+body.mobile header,body.mobile footer,body.mobile nav,body.mobile aside{touch-action:manipulation}
 body.mobile .brand,body.mobile header [data-act=fit],body.mobile header .sep,body.mobile [data-act=pdf],body.mobile .menus .mb[data-menu=edit]{display:none}
-body.mobile header{gap:4px;padding:0 6px}body.mobile .mb{padding:8px 7px}body.mobile .b{padding:8px 11px}
+body.mobile header{gap:4px;padding:env(safe-area-inset-top) calc(6px + env(safe-area-inset-right)) 0 calc(6px + env(safe-area-inset-left))}body.mobile .mb{padding:8px 7px}body.mobile .b{padding:8px 11px}
 body.mobile main{grid-template-columns:1fr;grid-template-rows:1fr 60px;position:relative}
 body.mobile #stage{grid-row:1;touch-action:none}body.mobile #cv{touch-action:none}
-body.mobile nav{grid-row:2;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:0 6px;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+body.mobile nav{grid-row:2;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:0 calc(6px + env(safe-area-inset-right)) 0 calc(6px + env(safe-area-inset-left));gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 body.mobile nav hr{width:1px;height:34px;border:0;border-left:1px solid var(--line);margin:0 3px;flex:none}
 body.mobile .tb{width:50px;height:50px;flex:none}body.mobile .tb small{display:none}body.mobile .tb svg{width:25px;height:25px}
 body.mobile [data-tool="@sheet"]{display:grid;position:sticky;left:0;background:var(--pan);z-index:1}
-body.mobile aside{display:block;position:fixed;left:0;right:0;bottom:0;max-height:72vh;z-index:40;border:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -10px 40px #0009;transform:translateY(105%);transition:transform .22s ease;padding-bottom:env(safe-area-inset-bottom)}
+body.mobile aside{display:block;position:fixed;left:0;right:0;bottom:0;max-height:72vh;z-index:20;border:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -10px 40px #0009;transform:translateY(105%);transition:transform .22s ease;padding-bottom:env(safe-area-inset-bottom)}
 body.mobile.sheet aside{transform:none}
 body.mobile .sheethd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px;position:sticky;top:0;background:var(--pan);z-index:1}
-body.mobile footer{flex-wrap:wrap;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+body.mobile footer{flex-wrap:wrap;gap:6px;padding:6px calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
 body.mobile #prompt{display:block;max-width:none;flex:1 0 100%;font-size:13px}
 body.mobile #coords{display:none}body.mobile #cmd{min-width:0;flex:1 1 90px;font-size:16px;padding:7px 8px}
 body.mobile .mact{display:flex;gap:6px}body.mobile .mact.idle{display:none}body.mobile .mact [hidden]{display:none}
@@ -611,7 +621,14 @@ $('#props').addEventListener('change',e=>{if(e.target.id==='pl'){const n=e.targe
 /* ---------- toast ---------- */
 let tt;function toast(s){const t=$('#toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3200)}
 /* ---------- files ---------- */
-function download(name,data,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const installed=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+function download(name,data,mime){
+ /* downloads are unreliable in an installed iPhone/iPad app, so hand the file to the share sheet there */
+ if(IOS&&installed()&&navigator.canShare){const file=new File([data],name,{type:mime});
+  if(navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(e=>e.name==='AbortError'?toast('Cancelled · file not saved'):saveLink(name,data,mime));return}}
+ saveLink(name,data,mime)}
+function saveLink(name,data,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 const fname=ext=>(O.name||'part').replace(/[^\w\-. ]+/g,'_')+ext;
 function saveProject(){download(fname('.dxfdraft.json'),JSON.stringify({app:'dxfdraft',v:1,doc:D,opts:O}),'application/json');toast('Project saved')}
 function exportDXF(){const ents=D.ents.filter(e=>layer(e.L).x);if(!ents.length){toast('Nothing to export: no objects on DXF-enabled layers');return}
@@ -753,12 +770,27 @@ const SET={grid:'Grid & snap',dims:'Dimension style',export:'Export & PDF'};
 function openSettings(k){openModal('<h2>'+SET[k]+'</h2>'+$('#t-'+k).innerHTML+'<div class="btns"><button class="b pri" data-x>Done</button></div>');syncO()}
 function newDrawing(){if(!D.ents.length)return;const m=openModal(`<h2>New drawing</h2><div class="note">Clear all ${D.ents.length} objects? Layers and settings are kept, and Undo brings the drawing back.</div><div class="btns"><button class="b" data-x>Cancel</button><button class="b pri" id="ngo">Clear drawing</button></div>`);
  m.querySelector('#ngo').onclick=()=>{closeModal();edit(()=>{D.ents=[];sel.clear()});fit()}}
-function act(a){if(a.startsWith('dlg:'))return openSettings(a.slice(4));if(a.startsWith('t:'))return toggle(a.slice(2));
- const A={new:newDrawing,open(){$('#file').click()},units(){scaleDialog()},save:saveProject,undo,redo,fit,dxf:exportDXF,pdf:exportPDF,
+/* ---------- install + full screen ---------- */
+let installEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e});
+addEventListener('appinstalled',()=>{installEv=null;toast('Installed · open DXF Draft from its icon')});
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+function installApp(){
+ if(installed()){toast('You are already using the installed app');return}
+ if(installEv){const e=installEv;installEv=null;e.prompt();return}
+ const steps=!/^https?:$/.test(location.protocol)?'<p>Installing only works from your web link. Open the GitHub Pages address, then choose this again.</p>'
+  :IOS?'<ol><li>Tap the browser’s <b>Share</b> button.</li><li>Choose <b>Add to Home Screen</b>.</li><li>If you see <b>Open as Web App</b>, leave it on, then tap <b>Add</b>.</li></ol><p>Drawings in the browser don’t carry over. Use File → Save project first, then open that file in the app.</p>'
+  :'<p>Open your browser’s menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';
+ openModal('<h2>Install DXF Draft</h2>'+steps+'<div class="btns"><button class="b pri" data-x>Done</button></div>')}
+function fullScreen(){const d=document,r=d.documentElement;
+ if(d.fullscreenElement)d.exitFullscreen();
+ else if(r.requestFullscreen)r.requestFullscreen({navigationUI:'hide'}).catch(()=>toast('Full screen is not available here'));
+ else if(installed())toast('Already full screen');else installApp()}function act(a){if(a.startsWith('dlg:'))return openSettings(a.slice(4));if(a.startsWith('t:'))return toggle(a.slice(2));
+ const A={new:newDrawing,open(){$('#file').click()},units(){scaleDialog()},save:saveProject,install:installApp,full:fullScreen,undo,redo,fit,dxf:exportDXF,pdf:exportPDF,
   selall(){sel=new Set(visEnts().map(e=>e.id));props();draw()},dup:dupSel,del:delSel,join:joinSel,explode:explodeSel}[a];if(A)A()}
 const MENUS={file:[['New drawing','new'],['Open / Import DXF…','open','Ctrl+O'],['Save project','save','Ctrl+S'],'-',['Export DXF','dxf'],['Export PDF','pdf'],['Export & PDF settings…','dlg:export']],
  edit:[['Undo','undo','Ctrl+Z'],['Redo','redo','Ctrl+Y'],'-',['Select all','selall','Ctrl+A'],['Duplicate','dup','Ctrl+D'],['Delete','del','Del'],'-',['Join into closed contours','join','J'],['Explode','explode','X']],
- view:[['Zoom extents','fit','F'],'-',['Show grid','t:showGrid','F7'],['Snap to grid','t:snapGrid','F9'],['Object snap','t:osnap','F3'],['Ortho 90°','t:ortho','F8'],['Origin axes','t:axes'],['Board outline','t:sheet'],'-',['Mobile layout','t:mobile']],
+ view:[['Zoom extents','fit','F'],'-',['Show grid','t:showGrid','F7'],['Snap to grid','t:snapGrid','F9'],['Object snap','t:osnap','F3'],['Ortho 90°','t:ortho','F8'],['Origin axes','t:axes'],['Board outline','t:sheet'],'-',['Mobile layout','t:mobile'],['Full screen','full'],['Install as app…','install']],
  settings:[['Units & scale…','units'],['Grid & snap…','dlg:grid'],['Dimension style…','dlg:dims'],['Export & PDF…','dlg:export']]};
 const menuEl=$('#menu');let openMenu=null,openedAt=0;
 function showMenu(k,btn){if(openMenu!==k)openedAt=performance.now();openMenu=k;$$('.mb').forEach(b=>b.classList.toggle('open',b===btn));
@@ -773,6 +805,7 @@ MD.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){clo
 $('#stat').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b.dataset.act)});
 $('aside').addEventListener('click',e=>{if(e.target.dataset.act==='addlayer'){let i=1;while(D.layers.some(l=>l.n==='LAYER_'+i))i++;edit(()=>{D.layers.push({n:'LAYER_'+i,c:4,v:1,x:1});D.cur='LAYER_'+i})}});
 /* ---------- start ---------- */
+if(IOS)$('#file').removeAttribute('accept');
 const so=LS.get('dxfdraft.opts');if(so)Object.assign(O,so);
 if(!so||so.mobile===undefined)O.mobile=matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight,screen.width,screen.height)<700;
 const sd=LS.get('dxfdraft.doc');
